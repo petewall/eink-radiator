@@ -10,6 +10,8 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/sirupsen/logrus"
+
+	"github.com/petewall/eink-radiator/v2/web"
 )
 
 type Server struct {
@@ -34,7 +36,7 @@ func NewServer(config *Config, slideshow SlideshowAPI, screen *Screen, ui *UI, l
 	server.Router.Use(middleware.RequestLogger(&middleware.DefaultLogFormatter{Logger: log, NoColor: false}))
 
 	server.Router.Get("/", server.handleUI)
-	server.Router.Handle("/static/*", http.StripPrefix("/static", http.FileServer(http.Dir("web/static"))))
+	server.Router.Handle("/static/*", http.FileServerFS(web.Static))
 
 	server.Router.Post("/api/next", server.handleNext)
 	server.Router.Post("/api/prev", server.handlePrevious)

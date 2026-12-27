@@ -65,7 +65,7 @@ var rootCmd = &cobra.Command{
 		}
 		logger.Infof("Loaded screen config: %dx%d [%s]", screen.Size.Width, screen.Size.Height, strings.Join(screen.Palette, ", "))
 
-		ui, err := internal.NewUI("web/templates/index.html")
+		ui, err := internal.NewUI()
 		if err != nil {
 			return fmt.Errorf("failed to create UI: %w", err)
 		}

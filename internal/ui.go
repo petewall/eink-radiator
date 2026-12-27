@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"html/template"
 	"io"
+
+	"github.com/petewall/eink-radiator/v2/web"
 )
 
 type UI struct {
@@ -15,8 +17,8 @@ type TemplateData struct {
 	Slides []*Slide
 }
 
-func NewUI(path string) (*UI, error) {
-	indexTemplate, err := template.ParseFiles(path)
+func NewUI() (*UI, error) {
+	indexTemplate, err := template.New("index.html").Parse(web.Index)
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse index.html template: %w", err)
 	}

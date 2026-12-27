@@ -51,6 +51,27 @@ var _ = Describe("Server", func() {
 		server = internal.NewServer(config, slideshow, screen, nil, logObject)
 	})
 
+	Describe("embedded web UI", func() {
+		BeforeEach(func() {
+			GinkgoT().Chdir(GinkgoT().TempDir())
+			ui, err := internal.NewUI()
+			Expect(err).NotTo(HaveOccurred())
+			server = internal.NewServer(config, slideshow, screen, ui, logrus.New())
+		})
+
+		DescribeTable("serves the UI outside the source tree", func(path, content string) {
+			w := httptest.NewRecorder()
+			server.Router.ServeHTTP(w, httptest.NewRequest(http.MethodGet, path, nil))
+
+			Expect(w.Code).To(Equal(http.StatusOK))
+			Expect(w.Body.String()).To(ContainSubstring(content))
+		},
+			Entry("index", "/", "1024 &times; 768"),
+			Entry("stylesheet", "/static/style.css", ".ui.menu"),
+			Entry("favicon", "/static/favicon.png", "\x89PNG"),
+		)
+	})
+
 	Describe("/api/next", func() {
 		It("tells the slideshow to go to the next slide", func() {
 			r := httptest.NewRequest(http.MethodPost, "/api/next", nil)
